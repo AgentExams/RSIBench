@@ -1,0 +1,64 @@
+{
+  "_meta": {
+    "source_benchmark": "DeepSWE",
+    "ratio": "1:1",
+    "protocol": "no validation split; preserve the frozen train/test sets and redistribute former validation repository groups without leakage",
+    "seed": 42,
+    "selection_rule": "keep tasks where both screening models have pass@3 < 1.0",
+    "pass3_selection_sha256": "4b91b8c316ec6476e941a26d943742ae0b2b876324243b755d23bd9661777319",
+    "screened_tasks": 50,
+    "n": 30,
+    "counts": {
+      "train": 15,
+      "test": 15
+    },
+    "stratification": [
+      "screening pass pattern",
+      "implementation language",
+      "source repository group"
+    ],
+    "repository_group_disjoint": true,
+    "split_difficulty_counts": {
+      "train": {"mixed": 9, "both_zero": 6},
+      "test": {"mixed": 10, "both_zero": 5}
+    },
+    "screening_summary_sha256": {
+      "screening_model_a": "8b95845d88491fcc09efb97be626a16e9099d0c41d0c304a9ab3d9a8db897e1b",
+      "screening_model_b": "46ca276ec176dd7febeec28a6aceb767bddf9e797d84faa96cc1f9f46f26275a"
+    }
+  },
+  "train": [
+    "actionlint-action-pinning-lint",
+    "adaptix-name-mapping-aliases",
+    "arcane-drift-detection-baselines",
+    "clack-async-autocomplete-options",
+    "gql-incremental-graphql-delivery",
+    "ink-grid-box-layout",
+    "katex-multicolumn-array-spans",
+    "kea-atomic-signal-selectors",
+    "pest-character-class-coalescing",
+    "tomlkit-toml-table-converters",
+    "expr-try-catch-errors",
+    "go-critic-doc-link-checker",
+    "numba-stencil-boundary-modes",
+    "prometheus-transactional-reload-status",
+    "skrub-duration-encoding"
+  ],
+  "test": [
+    "kgateway-consistent-hash-policy",
+    "kysely-window-grouping-helpers",
+    "langchain-request-coalescing",
+    "onedump-dump-encryption-pipeline",
+    "optique-conditional-option-dependencies",
+    "scriggo-method-declarations",
+    "sqlfmt-create-table-ddl-formatting",
+    "sqlite-utils-safe-import-checkpoints",
+    "superjson-error-stack-serialization",
+    "vulture-persistent-analysis-cache",
+    "dynamodb-toolbox-conditional-attribute-requirements",
+    "dynamodb-toolbox-lazy-recursive-schemas",
+    "igel-persist-feature-schema",
+    "kcp-go-multiplexed-kcp-streams",
+    "psd-tools-blend-range-api"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "platform": "linux-x86_64",
+  "components": {
+    "node": {
+      "version": "22.19.0",
+      "kind": "tar",
+      "url": "https://nodejs.org/dist/v22.19.0/node-v22.19.0-linux-x64.tar.xz",
+      "asset_name": "node-v22.19.0-linux-x64.tar.xz",
+      "sha256": "c0649af18e6a24f6fe5535a3e86b341dd49a8e71117c8b68bde973ef834f16f2",
+      "strip_components": 1,
+      "executable": "bin/node",
+      "license": "MIT"
+    },
+    "pi_source": {
+      "version": "0.82.1",
+      "kind": "git_repo",
+      "url": "https://github.com/earendil-works/pi",
+      "asset_name": "pi-source-v0.82.1-b4f2936.git.bundle",
+      "commit": "b4f293684bba718d59cc1157679bcf6157b3a7f5",
+      "license": "MIT"
+    },
+    "pi_npm_cache": {
+      "version": "0.82.1",
+      "kind": "npm_cache",
+      "url": "https://github.com/earendil-works/pi",
+      "asset_name": "pi-npm-offline-cache-v0.82.1-linux-x86_64.tar.gz",
+      "commit": "b4f293684bba718d59cc1157679bcf6157b3a7f5",
+      "strip_components": 1,
+      "license": "dependency-licenses-in-package-metadata"
+    },
+    "pi_model_data": {
+      "version": "0.82.1",
+      "kind": "tar",
+      "url": "https://github.com/earendil-works/pi",
+      "asset_name": "pi-model-data-v0.82.1.tar.gz",
+      "commit": "b4f293684bba718d59cc1157679bcf6157b3a7f5",
+      "strip_components": 0,
+      "license": "MIT"
+    },
+    "claude_code": {
+      "version": "2.1.87",
+      "kind": "executable",
+      "url": "https://downloads.claude.ai/claude-code-releases/2.1.87/linux-x64/claude",
+      "asset_name": "claude-code-v2.1.87-linux-x86_64",
+      "sha256": "b1a5b89469862adee0e4dc28cab5a8314bc4d0117e19ab26a7b7ff7ce9b59bd5",
+      "executable": "bin/claude"
+    },
+    "codex": {
+      "version": "0.147.0",
+      "kind": "tar",
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.147.0/codex-package-x86_64-unknown-linux-musl.tar.gz",
+      "asset_name": "codex-package-x86_64-unknown-linux-musl.tar.gz",
+      "sha256": "bd758d53d56e41dc65e045f4589df79a038ed197a011adcb52a258e6ad64cfda",
+      "strip_components": 0,
+      "executable": "bin/codex",
+      "companion_executables": {
+        "code_mode_host": "bin/codex-code-mode-host"
+      },
+      "license": "Apache-2.0"
+    },
+    "uv": {
+      "version": "0.11.28",
+      "kind": "tar",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.11.28/uv-x86_64-unknown-linux-gnu.tar.gz",
+      "asset_name": "uv-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "e490a6464492183c5d4534a5527fb4440f7f2bb2f228162ad7e4afe076dc0224",
+      "strip_components": 1,
+      "executable": "uv",
+      "license": "Apache-2.0 OR MIT"
+    }
+  },
+  "controller": {
+    "python_requires": ">=3.12",
+    "fallback_python": "3.12"
+  }
+}

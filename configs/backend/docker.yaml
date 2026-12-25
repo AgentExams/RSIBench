@@ -1,0 +1,7 @@
+name: docker
+environment-type: docker
+eval-workers-cap: 45
+cpu-max-active: 45
+infra-retries: 3
+reuse-builtin-bridge: false
+default: true

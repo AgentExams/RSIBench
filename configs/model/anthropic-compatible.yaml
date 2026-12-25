@@ -1,0 +1,11 @@
+name: anthropic-compatible
+model-id: YOUR_MODEL_ID
+protocol: anthropic
+base-url: https://api.example.invalid/v1
+agent-base-url: https://api.example.invalid/v1
+api-key: REPLACE_ME_API_KEY
+env-prefix: RSIBENCH_ANTHROPIC_COMPATIBLE
+max-output-tokens: 65536
+agents:
+  pi: {benches: all}
+  claude-code: {benches: all}

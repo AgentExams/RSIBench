@@ -1,0 +1,21 @@
+name: crafted-swe
+integration-status: ready
+provider: harbor-local
+tasks: data/deepswe/tasks
+split: data/deepswe/split.json
+# Formal protocol uses the 8/8 slice of the frozen 15/15 split (train_batch_size: 8, train-size: 8, test-size: 8).
+evolution: {num_steps: 5, train_batch_size: 8, proposals_per_step: 1, train_rollouts_per_task: 3}
+test: {rollouts_per_task: 3}
+sampling: {shuffle_seed: 42, without_replacement_until_exhausted: true}
+train-size: 8
+test-size: 8
+eval-workers: 8
+condition: accepted_ledger
+train-min-clean-tasks: 1
+train-min-clean-fraction: 0.5
+lam: 0.05
+rho: 0.2
+acceptance: {method: paired_margin, min-pairs: 5, alpha: 0.05, margin: 0.0, confidence: 0.95}
+task-agent: {timeout: 3600}
+meta-agent: {timeout: 5400}
+environment: {memory-mb: 16384, cpus: 4}

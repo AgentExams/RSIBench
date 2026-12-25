@@ -1,0 +1,26 @@
+name: preflight
+description: Verify catalog integrity, endpoint credentials, runtime toolchains, and backend capacity before paid execution.
+backend: docker
+supported_backends:
+  - docker
+  - e2b
+agents:
+  - pi
+  - claude-code
+  - codex
+models:
+  - claude-sonnet-4-5
+  - claude-opus-4-1
+  - gpt-5
+benches:
+  - terminal
+  - environment-learning
+  - crafted-swe
+  - science
+  - frontier
+  - repo-reconstruction
+checks:
+  catalog_validation: true
+  reject_placeholder_endpoints: true
+  runtime_budget_verification: true
+  backend_capacity_check: true

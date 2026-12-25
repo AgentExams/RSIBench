@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Run offline test suite
+        run: uv run --python ${{ matrix.python-version }} --extra dev pytest tests/ -q
+      - name: Verify CLI dry-run smoke
+        run: |
+          uv run --python ${{ matrix.python-version }} --extra dev rsibench preflight \
+            --bench terminal --agent pi --model gpt-5 --backend docker --dry-run --json
+          uv run --python ${{ matrix.python-version }} --extra dev rsibench run \
+            --bench terminal --agent pi --model gpt-5 --backend docker --dry-run

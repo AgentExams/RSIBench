@@ -1,0 +1,45 @@
+schema_version = "1.1"
+artifacts = []
+
+# RSIBench meta-agent execution substrate.
+#
+# This is NOT a benchmark task with a real pass/fail objective. It is the Harbor
+# container the meta-agent runs in to EDIT the task-agent's harness. There is no
+# in-harbor verifier for "did it improve": the reward here is only a structural
+# validity signal. Real acceptance is the RSIBench outer selector:
+# paired training selection for `--select train`, or training-evidence meta review for
+# `--select self` (transition.run_round), never this reward.
+#
+# The per-round editable surface (the task-agent harness) and the proposal
+# context are INJECTED at runtime by RSIBenchMetaClaudeCode.setup(); the package
+# itself is static and reused across rounds.
+
+[task]
+name = "rsibench/harness-improving"
+description = "RSIBench meta-agent substrate: a real coding-agent CLI edits the task-agent's harness (self-improvement proposal). No in-harbor objective; acceptance is decided by the RSIBench outer loop."
+keywords = ["rsibench", "self-improvement", "meta-agent", "recursive"]
+
+[metadata]
+author_name = "rsibench"
+difficulty = "n/a"
+category = "meta"
+tags = ["rsibench", "meta-agent"]
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
+
+[verifier.env]
+
+[environment.env]

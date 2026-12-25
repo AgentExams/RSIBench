@@ -1,0 +1,129 @@
+{
+  "_meta": {
+    "source_benchmark": "Frontier",
+    "ratio": "1:1",
+    "seed": 42,
+    "selection_rule": "retain all 6 text-only partially successful common tasks, then add 18 text-only category-stratified tasks where both screening models score 0/3",
+    "modality_policy": "text-only",
+    "pass3_selection_sha256": "d00320b35b780ed0f161d22a0eb1450bf9b77c34812a7b0d09c1d08bc715f1f5",
+    "selection_manifest_sha256": "32c611098e88d539f8c661c0e9d2db6ca62063e0dc65abbac42c26b5897adb6d",
+    "common_screened_tasks": 50,
+    "n": 24,
+    "counts": {
+      "train": 12,
+      "test": 12
+    },
+    "stratification": [
+      "screening pass pattern",
+      "official task category",
+      "combined screening runtime"
+    ],
+    "split_difficulty_counts": {
+      "train": {
+        "mixed": 3,
+        "both_zero": 9
+      },
+      "test": {
+        "mixed": 3,
+        "both_zero": 9
+      }
+    },
+    "split_category_counts": {
+      "train": {
+        "Hardware": 1,
+        "ML": 2,
+        "Operations": 1,
+        "Science": 2,
+        "Security": 2,
+        "Software": 4
+      },
+      "test": {
+        "Hardware": 1,
+        "ML": 2,
+        "Operations": 2,
+        "Science": 2,
+        "Security": 2,
+        "Software": 3
+      }
+    },
+    "multimodal_replacements": [
+      {
+        "excluded_task_id": "cad-model",
+        "replacement_task_id": "freecad-spring-clip"
+      },
+      {
+        "excluded_task_id": "foodstuff-beta-activity",
+        "replacement_task_id": "gsea-proteomics"
+      },
+      {
+        "excluded_task_id": "music-harmony",
+        "replacement_task_id": "cli-2ph-simplex"
+      },
+      {
+        "excluded_task_id": "layout-config-recreation",
+        "replacement_task_id": "production-planning"
+      }
+    ],
+    "upstream_budget_exclusions": [
+      {
+        "task_id": "takens-embedding-lean",
+        "reason": "agent timeout exceeds 5 hours"
+      },
+      {
+        "task_id": "fix-uautomizer-soundness",
+        "reason": "total runtime remains above 3 hours after the 2-hour agent cap"
+      },
+      {
+        "task_id": "formal-crypto",
+        "reason": "total runtime remains above 3 hours after the 2-hour agent cap"
+      }
+    ],
+    "screening_exclusions": [
+      {
+        "task_id": "batched-eval-parity",
+        "reason": "backend_unsupported"
+      },
+      {
+        "task_id": "lake-temp-glm",
+        "reason": "backend_unsupported"
+      },
+      {
+        "task_id": "ico-path-patch",
+        "reason": "usage_policy_for_gpt_screening"
+      }
+    ],
+    "screening_summary_sha256": {
+      "screening_model_a": "8035da15a6ad102fa08ddf14c2bd2b10f7b1b7b792aea61ed6dfd754cd6d01aa",
+      "screening_model_b": "8b6b48b0a88de0cf13fcc8309c8dc75d871664e8bce6dee04d68b3dc851fca1c"
+    },
+    "protocol": "no validation split; preserve the frozen train/test sets and deterministically redistribute former validation tasks by pass pattern, category, and runtime"
+  },
+  "train": [
+    "vpp-loss-divergence",
+    "memcached-backdoor",
+    "embedding-drift-monitor",
+    "glycan-ms2-elucidation",
+    "bun-sourcemap-leak",
+    "wal-recovery-ordering",
+    "freecad-spring-clip",
+    "cargo-flight-dispatch",
+    "biped-contact-dynamics",
+    "interleaved-vigenere",
+    "mvcc-lsm-compaction",
+    "cli-2ph-simplex"
+  ],
+  "test": [
+    "shadow-relay",
+    "react-lead-form",
+    "vllm-deepseek-streaming",
+    "roy-polymorph-cn",
+    "uefi-bootkit",
+    "ontology-kg-querying",
+    "freecad-impeller",
+    "production-planning",
+    "risk-scorer-replay",
+    "gsea-proteomics",
+    "session-window-debug",
+    "fin-saccr-rwa"
+  ]
+}

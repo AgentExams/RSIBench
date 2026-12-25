@@ -1,0 +1,14 @@
+# Harbor's main service shares this sidecar's network namespace.  Putting only
+# the sidecar on Docker's built-in bridge retains per-container iptables egress
+# enforcement while avoiding a new Compose subnet for every concurrent trial.
+services:
+  harbor-docker-egress-control-sidecar:
+    # The fallback also keeps `docker compose build` valid: Harbor appends its
+    # full sidecar definition only after the task image build phase.
+    image: ${EGRESS_CONTROL_SIDECAR_IMAGE_NAME:-harbor-prebuilt:harbor-docker-egress-control-sidecar}
+    network_mode: bridge
+
+networks:
+  default:
+    external: true
+    name: bridge

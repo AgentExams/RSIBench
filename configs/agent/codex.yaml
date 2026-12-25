@@ -1,0 +1,3 @@
+name: codex
+version: 0.147.0
+harness: harnesses/codex_agent

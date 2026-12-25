@@ -1,0 +1,8 @@
+name: e2b
+environment-type: e2b
+cpu-max-active: 16
+infra-retries: 3
+sandbox-timeout: 3600
+lease-renew-interval: 900
+max-memory-mb: 16384
+default: false

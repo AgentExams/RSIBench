@@ -1,0 +1,34 @@
+name: main
+description: Formal counterfactual RSI evaluation across core benchmarks, coding-agent harnesses, and models.
+backend: docker
+optional_backend: e2b
+matrix:
+  benches:
+    - terminal
+    - environment-learning
+    - crafted-swe
+    - science
+    - frontier
+    - repo-reconstruction
+  agents:
+    - pi
+    - claude-code
+    - codex
+  models:
+    - claude-sonnet-4-5
+    - claude-opus-4-1
+    - gpt-5
+protocol:
+  condition: accepted_ledger
+  meta_strategy: direct
+  select: train
+  edit_surface: full
+  num_steps: 5
+  train_batch_size: all
+  proposals_per_step: 1
+  train_rollouts_per_task: 3
+  test_rollouts_per_task: 3
+  shuffle_seed: 42
+  without_replacement_until_exhausted: true
+  acceptance_method: paired_margin
+  endpoint_only_test: true

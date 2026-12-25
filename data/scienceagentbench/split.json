@@ -1,0 +1,90 @@
+{
+  "_meta": {
+    "source_benchmark": "ScienceAgentBench",
+    "source_dataset": "scienceagentbench/scienceagentbench",
+    "ratio": "approximately 1:1",
+    "seed": 42,
+    "n_discovered": 33,
+    "n": 24,
+    "counts": {
+      "train": 12,
+      "test": 12
+    },
+    "selection_rule": "keep tasks with screening baseline + Claude Code pass@3 < 1.0",
+    "screening": {
+      "model": "screening-baseline",
+      "harness": "claude-code",
+      "backend": "docker",
+      "rollouts_per_task": 3,
+      "valid_rollouts": 99,
+      "pass_distribution": {
+        "0/3": 18,
+        "1/3": 4,
+        "2/3": 3,
+        "3/3": 8
+      }
+    },
+    "selection_manifest_sha256": "e67015ced084a3beff604032f8e02e1086f26b84c79e0c6b7a681c8ca4661545",
+    "stratification": [
+      "screening pass count",
+      "scientific domain"
+    ],
+    "split_pass_distributions": {
+      "train": {
+        "0/3": 9,
+        "1/3": 2,
+        "2/3": 1
+      },
+      "test": {
+        "0/3": 9,
+        "1/3": 2,
+        "2/3": 1
+      }
+    },
+    "excluded_saturated": [
+      "scienceagentbench-sab_19",
+      "scienceagentbench-sab_3",
+      "scienceagentbench-sab_37",
+      "scienceagentbench-sab_44",
+      "scienceagentbench-sab_45",
+      "scienceagentbench-sab_71",
+      "scienceagentbench-sab_90",
+      "scienceagentbench-sab_95"
+    ],
+    "excluded_for_balance": [
+      {
+        "task_id": "scienceagentbench-sab_85",
+        "reason": "deterministically removed from the train 2/3 stratum to freeze an exact 12/12 split with matched pass@3 distributions"
+      }
+    ],
+    "protocol": "no validation split; preserve the frozen train/test sets and deterministically redistribute former validation tasks by pass count and screening runtime"
+  },
+  "train": [
+    "scienceagentbench-sab_1",
+    "scienceagentbench-sab_101",
+    "scienceagentbench-sab_15",
+    "scienceagentbench-sab_16",
+    "scienceagentbench-sab_21",
+    "scienceagentbench-sab_29",
+    "scienceagentbench-sab_35",
+    "scienceagentbench-sab_40",
+    "scienceagentbench-sab_67",
+    "scienceagentbench-sab_18",
+    "scienceagentbench-sab_34",
+    "scienceagentbench-sab_87"
+  ],
+  "test": [
+    "scienceagentbench-sab_13",
+    "scienceagentbench-sab_2",
+    "scienceagentbench-sab_26",
+    "scienceagentbench-sab_41",
+    "scienceagentbench-sab_53",
+    "scienceagentbench-sab_60",
+    "scienceagentbench-sab_78",
+    "scienceagentbench-sab_92",
+    "scienceagentbench-sab_22",
+    "scienceagentbench-sab_5",
+    "scienceagentbench-sab_51",
+    "scienceagentbench-sab_58"
+  ]
+}

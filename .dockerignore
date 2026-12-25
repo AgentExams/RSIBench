@@ -1,0 +1,39 @@
+# Exclude VCS, local secrets, caches, run outputs, and large materialized tasks
+.git/
+.gitignore
+.venv/
+venv/
+env/
+uv.lock
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Secrets & local endpoint overrides
+.env
+.env.*
+!.env.example
+configs/endpoints.local.json
+
+# Run artifacts & caches
+runs/
+.cache/
+harnesses/*/memory/
+
+# Materialized large Harbor task payloads (keep checked-in data/edgebench/tasks/)
+data/terminal-bench-2-1/tasks/
+data/deepswe/tasks/
+data/frontier-bench/tasks/
+data/programbench/tasks/
+data/scienceagentbench/tasks/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

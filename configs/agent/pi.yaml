@@ -1,0 +1,3 @@
+name: pi
+version: 0.82.1
+harness: harnesses/pi_agent

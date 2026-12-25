@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "source_benchmark": "ScienceAgentBench",
+  "source_dataset": "scienceagentbench/scienceagentbench@1",
+  "task_ref_template": "scienceagentbench/{package}@1",
+  "digest": "rsibench-tree-sha256-v1",
+  "packages": {
+    "scienceagentbench-sab_1": {"package": "sab_1", "sha256": "83cba4e60c8fb04b1607a2b5359c6c8978361b0ab0f5e2a28b2e8a8e1eb3aa24"},
+    "scienceagentbench-sab_101": {"package": "sab_101", "sha256": "9103954d3b0c41387eba247d95ab982f303b7e04654603d94d4b20641b252d5b"},
+    "scienceagentbench-sab_13": {"package": "sab_13", "sha256": "eadab918ef34fb8e0ed147a7d9b49ce14e65b52dff5da47555c8784534d00693"},
+    "scienceagentbench-sab_15": {"package": "sab_15", "sha256": "b5efd76c4f940bebceec724add3491481cc08f9a6a0f7cbe1887cf381511f07c"},
+    "scienceagentbench-sab_16": {"package": "sab_16", "sha256": "94b3fa283c92a95c95cc3648a16b3da62212679d06c521b9ccd3db00587a5142"},
+    "scienceagentbench-sab_18": {"package": "sab_18", "sha256": "bb75d519024847f9d24fe77e0bff6150e397de8a1b1eac91f6566455867a4e34"},
+    "scienceagentbench-sab_2": {"package": "sab_2", "sha256": "94d9b045d8041df93d05385624290cd90ed21b9d3094cb677946fa05feafa726"},
+    "scienceagentbench-sab_21": {"package": "sab_21", "sha256": "b6106a78640f60f4c3690b101cbc79c61e0a129bc64f5011757634f7fc3e409d"},
+    "scienceagentbench-sab_22": {"package": "sab_22", "sha256": "37a8dfebf5f7b596c22db3f36614535e797532adacbff426bd42f1d921b75475"},
+    "scienceagentbench-sab_26": {"package": "sab_26", "sha256": "5f61e74e452b22ada9596c46a48cf9fdd735d7e0ab1a73ca009b0ed74e877c6d"},
+    "scienceagentbench-sab_29": {"package": "sab_29", "sha256": "3087f79cb39e7b96ca328e0126bb522ec12a9e74ab8306671741605b709e4348"},
+    "scienceagentbench-sab_34": {"package": "sab_34", "sha256": "fbcd107a60066fb86ca70169c4b47d4f04145f7b332979061089416ec0342f83"},
+    "scienceagentbench-sab_35": {"package": "sab_35", "sha256": "a961f76b9c79f98224a9d26b0d7dfd0d0a116767d82cfb1015c9d29930138881"},
+    "scienceagentbench-sab_40": {"package": "sab_40", "sha256": "40e1fe640b9b1a4e43540093195e37d7e278d89be614a8d16db2efa3ac1d2c6d"},
+    "scienceagentbench-sab_41": {"package": "sab_41", "sha256": "638680aaa7f5bf7f6742b5dc1997195547953475272f0d01b623a29aba9ee4b6"},
+    "scienceagentbench-sab_5": {"package": "sab_5", "sha256": "870aad34c1bba8c3b309fe812625161f35d30816c67eb446fc392489277d36ea"},
+    "scienceagentbench-sab_51": {"package": "sab_51", "sha256": "549df569a0bf31dc6a32cab6a7c78a014b77ffccd9ea20ddad0c29a51780f3ec"},
+    "scienceagentbench-sab_53": {"package": "sab_53", "sha256": "98640d65135c6d7c930a8a5d1e6b972ec87d6da175bb8aa9a256a54ab778b4eb"},
+    "scienceagentbench-sab_58": {"package": "sab_58", "sha256": "4aef1f3236fbc52e5e45c3f9a9b978cf34c5ea41036e32da13cc5d8106626656"},
+    "scienceagentbench-sab_60": {"package": "sab_60", "sha256": "61d00da225db3b876b91eeec2f24ee4b6b702ec96857e2b85d7a0ed741c4ada8"},
+    "scienceagentbench-sab_67": {"package": "sab_67", "sha256": "543fd53dca504aaa44767caad4a8d8a44efa4fd9dc1c75fe186c1bf2e2c30acf"},
+    "scienceagentbench-sab_78": {"package": "sab_78", "sha256": "a8c86efabdcd547c80b62bc3eb5dbedd593fb217341b8d1310e1961c142a576e"},
+    "scienceagentbench-sab_87": {"package": "sab_87", "sha256": "4b8a8d24ed538e67a949ab1efe89241aa7ce0c11dd8a5260e274845edfd1db2e"},
+    "scienceagentbench-sab_92": {"package": "sab_92", "sha256": "74872bf591555707b9b9469a8932582202a6c7837d5cd2d986de5de22d876e55"}
+  }
+}

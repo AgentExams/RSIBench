@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+*.so
+.Python
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments & package locks
+.venv/
+venv/
+env/
+ENV/
+uv.lock
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets & private endpoint configs
+.env
+.env.*
+!.env.example
+configs/endpoints.local.json
+
+# Run outputs & caches
+runs/
+harnesses/*/memory/
+.cache/
+
+# Materialized large benchmark task directories (download/materialize locally)
+data/terminal-bench-2-1/tasks/
+data/deepswe/tasks/
+data/frontier-bench/tasks/
+data/programbench/tasks/
+data/scienceagentbench/tasks/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

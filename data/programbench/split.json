@@ -1,0 +1,62 @@
+{
+  "_meta": {
+    "schema_version": 2,
+    "ratio": "1:1",
+    "seed": 20260728,
+    "n": 30,
+    "counts": {
+      "train": 15,
+      "test": 15
+    },
+    "selection_name": "deepseek-priority-30",
+    "protocol": "no validation split; assign odd ranks to train and even ranks to test",
+    "stratification": [
+      "selection rank",
+      "selection reason"
+    ],
+    "selection_reason_counts": {
+      "train": {
+        "deepseek_gt_0_5": 12,
+        "gpt_fill_deepseek_ranked": 3
+      },
+      "test": {
+        "deepseek_gt_0_5": 12,
+        "gpt_fill_deepseek_ranked": 3
+      }
+    }
+  },
+  "train": [
+    "jarun__nnn.cb2c535",
+    "eradman__entr.8e2e8b4",
+    "kyoh86__richgo.313114f",
+    "zevv__duc.a58fa4e",
+    "pemistahl__grex.fa3e8ed",
+    "sharkdp__fd.40d8eb3",
+    "sclevine__yj.8016400",
+    "ggreer__the_silver_searcher.a61f178",
+    "tinycc__tinycc.9b8765d",
+    "segmentio__chamber.5f93f5f",
+    "konradsz__igrep.aa75630",
+    "tomarrell__wrapcheck.c058da1",
+    "robertdavidgraham__masscan.b99d433",
+    "luajit__luajit.a553b3d",
+    "nikoladucak__caps-log.2cf2d1e"
+  ],
+  "test": [
+    "sstadick__hck.b66c751",
+    "wfxr__code-minimap.0ddeea5",
+    "rs__curlie.5dfcbb1",
+    "mookid__diffr.2152742",
+    "simeg__eureka.df3796c",
+    "noborus__ov.b96c2ba",
+    "ffmpeg__ffmpeg.360a402",
+    "rbakbashev__elfcat.52f8cc7",
+    "peco__peco.4e58dad",
+    "lfos__calcurse.49180d5",
+    "facebookresearch__fasttext.1142dc4",
+    "rust-embedded__svd2rust.1760b5e",
+    "oppiliappan__statix.e9df54c",
+    "parcel-bundler__lightningcss.aa2ed1e",
+    "tarka__xcp.5e5b448"
+  ]
+}

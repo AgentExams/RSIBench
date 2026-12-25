@@ -1,0 +1,11 @@
+name: openai-compatible
+model-id: YOUR_MODEL_ID
+protocol: openai-chat
+base-url: https://api.example.invalid/v1
+agent-base-url: https://api.example.invalid/v1
+api-key: REPLACE_ME_API_KEY
+env-prefix: RSIBENCH_OPENAI_COMPATIBLE
+max-output-tokens: 65536
+agents:
+  pi: {benches: all}
+  codex: {benches: all}

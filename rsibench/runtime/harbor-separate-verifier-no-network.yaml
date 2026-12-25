@@ -1,0 +1,7 @@
+# The shadow task forces separate verifiers to Harbor's no-network policy, so
+# Harbor supplies the complete sidecar definition and routes `main` through it.
+# Move only that sidecar onto Docker's built-in bridge to avoid allocating a
+# Compose subnet per verifier.
+services:
+  harbor-docker-egress-control-sidecar:
+    network_mode: bridge

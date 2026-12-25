@@ -1,0 +1,20 @@
+name: frontier
+integration-status: ready
+provider: harbor-local
+tasks: data/frontier-bench/tasks
+split: data/frontier-bench/split.json
+evolution: {num_steps: 5, train_batch_size: 12, proposals_per_step: 1, train_rollouts_per_task: 3}
+test: {rollouts_per_task: 3}
+sampling: {shuffle_seed: 42, without_replacement_until_exhausted: true}
+train-size: 12
+test-size: 12
+eval-workers: 8
+condition: accepted_ledger
+train-min-clean-tasks: 1
+train-min-clean-fraction: 0.5
+lam: 0.05
+rho: 0.2
+acceptance: {method: paired_margin, min-pairs: 5, alpha: 0.05, margin: 0.0, confidence: 0.95}
+task-agent: {timeout: 3600}
+meta-agent: {timeout: 5400}
+environment: {memory-mb: 16384, cpus: 4}

@@ -1,0 +1,27 @@
+name: ood
+description: Out-of-distribution transfer evaluation of evolved harnesses across held-out domains.
+backend: docker
+optional_backend: e2b
+evaluation:
+  test_rollouts_per_task: 3
+  eval_only: true
+models:
+  - claude-sonnet-4-5
+  - claude-opus-4-1
+  - gpt-5
+agents:
+  - pi
+  - claude-code
+  - codex
+transfers:
+  - source_bench: terminal
+    target_benches:
+      - crafted-swe
+      - science
+      - frontier
+      - repo-reconstruction
+  - source_bench: crafted-swe
+    target_benches:
+      - terminal
+      - frontier
+      - repo-reconstruction

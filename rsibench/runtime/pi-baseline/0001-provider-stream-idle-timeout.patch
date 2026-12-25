@@ -1,0 +1,161 @@
+diff --git a/packages/ai/src/api/openai-completions.ts b/packages/ai/src/api/openai-completions.ts
+index 29bb064..6fe1260 100644
+--- a/packages/ai/src/api/openai-completions.ts
++++ b/packages/ai/src/api/openai-completions.ts
+@@ -33,6 +33,7 @@ import type {
+ 	ToolCall,
+ 	ToolResultMessage,
+ } from "../types.ts";
++import { combineAbortSignals } from "../utils/abort-signals.ts";
+ import { formatProviderError, normalizeProviderError } from "../utils/error-body.ts";
+ import { AssistantMessageEventStream } from "../utils/event-stream.ts";
+ import { shortHash } from "../utils/hash.ts";
+@@ -193,6 +194,67 @@ function resolveCacheRetention(cacheRetention?: CacheRetention, env?: ProviderEn
+ 	return "short";
+ }
+ 
++/**
++ * Default idle timeout for OpenAI-compatible streaming responses, in milliseconds.
++ *
++ * The OpenAI SDK's request `timeout` only covers the initial HTTP response (the
++ * time to receive response headers). Once headers arrive, a streaming body that
++ * never yields chunks — or that stalls mid-stream — is not covered by that
++ * timeout and would otherwise hang until the overall agent deadline. Legitimate
++ * generation continuously emits chunks (text, reasoning, tool-call deltas), so
++ * this watchdog only trips on genuinely stalled connections. When it trips, the
++ * in-flight request is aborted and surfaced as a retryable "stream idle timeout"
++ * error so the agent's existing retry policy can re-issue the request while
++ * there is still budget left. Consecutive idle retries use 1x, 1.6x, then 2x
++ * the base. Override the 300s base with PI_STREAM_IDLE_TIMEOUT_MS (0 disables).
++ */
++const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 300_000;
++let consecutiveStreamIdleTimeouts = 0;
++
++interface StreamIdleWatchdog {
++	signal: AbortSignal | undefined;
++	/** Restart the idle timer. Call when stream activity is observed. */
++	reset: () => void;
++	/** Clear the timer and release resources. Idempotent. */
++	cleanup: () => void;
++}
++
++function resolveStreamIdleTimeoutMs(env: ProviderEnv | undefined): number {
++	const raw = getProviderEnvValue("PI_STREAM_IDLE_TIMEOUT_MS", env);
++	if (raw === undefined) return DEFAULT_STREAM_IDLE_TIMEOUT_MS;
++	const parsed = Number(raw);
++	if (!Number.isFinite(parsed) || parsed < 0) return DEFAULT_STREAM_IDLE_TIMEOUT_MS;
++	return parsed;
++}
++
++function createStreamIdleWatchdog(idleMs: number): StreamIdleWatchdog {
++	if (!Number.isFinite(idleMs) || idleMs <= 0) {
++		return { signal: undefined, reset: () => {}, cleanup: () => {} };
++	}
++	const controller = new AbortController();
++	let timer: ReturnType<typeof setTimeout> | undefined;
++	const arm = () => {
++		if (controller.signal.aborted) return;
++		if (timer) clearTimeout(timer);
++		timer = setTimeout(() => controller.abort(), idleMs);
++	};
++	arm();
++	return {
++		signal: controller.signal,
++		reset: arm,
++		cleanup: () => {
++			if (timer) {
++				clearTimeout(timer);
++				timer = undefined;
++			}
++		},
++	};
++}
++
++function describeStreamIdleTimeout(idleMs: number): string {
++	return `Provider stream idle timeout: no response data received for ${Math.ceil(idleMs / 1000)}s. The connection appears stalled; retrying the request.`;
++}
++
+ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptions> = (
+ 	model: Model<"openai-completions">,
+ 	context: Context,
+@@ -219,6 +281,10 @@ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptio
+ 			timestamp: Date.now(),
+ 		};
+ 
++		const idleMs = resolveStreamIdleTimeoutMs(options?.env) * [1, 1.6, 2][Math.min(consecutiveStreamIdleTimeouts, 2)]!;
++		const idle = createStreamIdleWatchdog(idleMs);
++		const combined = combineAbortSignals([options?.signal, idle.signal]);
++
+ 		try {
+ 			const apiKey = getClientApiKey(model.provider, options?.apiKey, options?.headers);
+ 			const compat = getCompat(model);
+@@ -235,7 +301,7 @@ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptio
+ 				params = nextParams as OpenAI.Chat.Completions.ChatCompletionCreateParamsStreaming;
+ 			}
+ 			const requestOptions = {
+-				...(options?.signal ? { signal: options.signal } : {}),
++				...(combined.signal ? { signal: combined.signal } : {}),
+ 				...(options?.timeoutMs !== undefined ? { timeout: options.timeoutMs } : {}),
+ 				maxRetries: 0,
+ 			};
+@@ -244,7 +310,7 @@ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptio
+ 				{
+ 					maxRetries: options?.maxRetries,
+ 					maxRetryDelayMs: options?.maxRetryDelayMs,
+-					signal: options?.signal,
++					signal: combined.signal,
+ 				},
+ 			);
+ 			await options?.onResponse?.({ status: response.status, headers: headersToRecord(response.headers) }, model);
+@@ -435,6 +501,7 @@ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptio
+ 			};
+ 
+ 			for await (const chunk of openaiStream) {
++				idle.reset();
+ 				if (!chunk || typeof chunk !== "object") continue;
+ 
+ 				// OpenAI documents ChatCompletionChunk.id as the unique chat completion identifier,
+@@ -561,6 +628,9 @@ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptio
+ 				}
+ 			}
+ 
++			idle.cleanup();
++			combined.cleanup();
++			consecutiveStreamIdleTimeouts = 0;
+ 			for (const block of blocks) {
+ 				finishBlock(block);
+ 			}
+@@ -581,6 +651,8 @@ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptio
+ 			stream.push({ type: "done", reason: output.stopReason, message: output });
+ 			stream.end();
+ 		} catch (error) {
++			idle.cleanup();
++			combined.cleanup();
+ 			for (const block of output.content) {
+ 				delete (block as { index?: number }).index;
+ 				// Streaming scratch buffers are only used during parsing; never persist them.
+@@ -588,8 +660,22 @@ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptio
+ 				delete (block as { customInput?: unknown }).customInput;
+ 				delete (block as { streamIndex?: number }).streamIndex;
+ 			}
+-			output.stopReason = options?.signal?.aborted ? "aborted" : "error";
+-			output.errorMessage = formatProviderError(normalizeProviderError(error));
++			if (options?.signal?.aborted) {
++				output.stopReason = "aborted";
++				output.errorMessage = formatProviderError(normalizeProviderError(error));
++			} else if (idle.signal?.aborted) {
++				// A stalled stream (no chunks for the idle window) is not covered by the
++				// SDK request timeout, which only guards the initial response headers.
++				// Surface it as a retryable error so the agent re-issues the request
++				// instead of hanging until the overall turn deadline.
++				output.stopReason = "error";
++				output.errorMessage = describeStreamIdleTimeout(idleMs);
++				consecutiveStreamIdleTimeouts++;
++			} else {
++				consecutiveStreamIdleTimeouts = 0;
++				output.stopReason = "error";
++				output.errorMessage = formatProviderError(normalizeProviderError(error));
++			}
+ 			// Some providers via OpenRouter give additional information in this field.
+ 			// normalizeProviderError already stringifies the parsed body (error.error)
+ 			// into errorMessage, so only append the raw metadata when it is not already

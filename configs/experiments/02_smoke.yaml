@@ -1,0 +1,19 @@
+name: smoke
+description: Fast end-to-end integration check on a minimal task batch before formal runs.
+backend: docker
+optional_backend: e2b
+cell:
+  bench: terminal
+  agent: pi
+  model: claude-sonnet-4-5
+protocol:
+  condition: accepted_ledger
+  meta_strategy: direct
+  select: train
+  edit_surface: full
+  num_steps: 1
+  train_batch_size: 2
+  proposals_per_step: 1
+  train_rollouts_per_task: 1
+  test_rollouts_per_task: 1
+  shuffle_seed: 42

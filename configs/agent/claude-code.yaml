@@ -1,0 +1,5 @@
+name: claude-code
+version: 2.1.87
+harness: harnesses/claude_code_agent
+request-timeout-ms: 900000
+max-retries: 2

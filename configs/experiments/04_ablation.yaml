@@ -1,0 +1,44 @@
+name: ablation
+description: Counterfactual ablations over feedback conditions, causal treatments, edit surfaces, and fixed meta-agent baselines.
+backend: docker
+optional_backend: e2b
+base_cell:
+  bench: terminal
+  agent: pi
+  model: claude-sonnet-4-5
+protocol_defaults:
+  select: train
+  num_steps: 5
+  train_batch_size: all
+  proposals_per_step: 1
+  train_rollouts_per_task: 3
+  test_rollouts_per_task: 3
+  shuffle_seed: 42
+ablations:
+  feedback_conditions:
+    - no_update
+    - accepted_only
+    - accepted_ledger
+  meta_strategies:
+    - meta_strategy: direct
+      causal_components: ""
+    - meta_strategy: direct
+      causal_components: findings
+    - meta_strategy: direct
+      causal_components: targets
+    - meta_strategy: direct
+      causal_components: review
+    - meta_strategy: causal
+      causal_components: ""
+  edit_surfaces:
+    - full
+    - source
+    - prompt
+    - rules
+    - skills
+    - hooks
+    - mcp
+    - workflow
+  meta_role_variants:
+    - fixed_meta_agent: false
+    - fixed_meta_agent: true
