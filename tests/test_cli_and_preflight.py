@@ -779,6 +779,71 @@ def test_fixed_meta_agent_symmetry_and_backend_guard_on_run_and_resume(tmp_path:
         main(["--repo-root", str(tmp_path), "resume", "--run-id", "r_false", "--backend", "e2b"])
 
 
+def test_no_update_rejects_evolution_before_preflight():
+    with pytest.raises(SystemExit, match="no_update"):
+        main(["run", "--condition", "no_update", "--num-steps", "5", "--dry-run"])
+
+
+def test_search_only_suite_and_finalization(tmp_path, monkeypatch):
+    from rsibench.results import collect_suite
+
+    _copy_minimal_catalog(tmp_path)
+    root = ["--repo-root", str(tmp_path)]
+    suite = tmp_path / "runs" / "demo"
+    suite.mkdir(parents=True)
+    (suite / "preflight.json").write_text("{}")
+    args = [
+        *root, "run", "--bench", "terminal", "--model", "gpt-5", "--agent", "pi",
+        "--backend", "docker", "--run-id", suite.name, "--stop-after-search",
+        "--formal-evolution-steps", "3",
+    ]
+    calls = []
+
+    def child(cmd, **kwargs):
+        calls.append(cmd)
+        assert cmd[cmd.index("--num-steps") + 1] == "3"
+        attempt = Path(cmd[cmd.index("--run-dir") + 1])
+        if "--retry-finalization" in cmd:
+            assert "--stop-after-search" not in cmd
+            assert (attempt / "result.search.json").is_file()
+            (attempt / "result.json").write_text('{"delta_test": 0.25}')
+        else:
+            assert "--stop-after-search" in cmd
+            for name in ("agent_r0", "best_harness"):
+                (attempt / name).mkdir(parents=True)
+            (attempt / "result.search.json").write_text(json.dumps({
+                "status": "search_complete", "test_state_curve_run": False,
+            }))
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr("rsibench.preflight.model_preflight.preflight_models",
+                        lambda *a, **kw: {"gpt-5": PreflightResult("gpt-5", True, "")})
+    monkeypatch.setattr("rsibench.preflight.bench_readiness.selected_bench_readiness_issues",
+                        lambda *a, **kw: {})
+    monkeypatch.setattr("rsibench.cli_cmds.run_formal.subprocess.run", child)
+    assert main(args) == 0
+    assert collect_suite(suite)[0]["status"] == "search_complete"
+    assert main(args) == 0
+    assert len(calls) == 1
+    assert main([*root, "resume", "--run-id", suite.name, "--retry-finalization"]) == 0
+    assert len(calls) == 2 and collect_suite(suite)[0]["status"] == "passed"
+    cell = suite / "cells/terminal/gpt-5/pi"
+    assert (cell / "agent_r0").is_dir() and (cell / "best_harness").is_dir()
+    with pytest.raises(SystemExit, match="shuffle_seed"):
+        main([*args, "--shuffle-seed", "123"])
+    saved = cell / "config.resolved.json"
+    saved.write_text(json.dumps({"task_model_id": "previous-model"}))
+    with pytest.raises(SystemExit, match="task_model_id"):
+        main(args)
+    saved.write_text("{}")
+    manifest = json.loads((suite / "suite.json").read_text())
+    manifest["cells"][0].update(status="failed", returncode=None)
+    (suite / "suite.json").write_text(json.dumps(manifest))
+    assert main(args) == 1
+    row = collect_suite(suite)[0]
+    assert row["status"] == "failed" and row["delta_test"] is None
+
+
 def test_run_cli_routes_directly_to_formal_runner(tmp_path: Path) -> None:
     with patch("rsibench.cli_cmds.run_formal.cmd_run_formal", return_value=0) as fake_formal:
         rc = main(

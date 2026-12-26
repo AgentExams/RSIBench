@@ -36,6 +36,10 @@ rsibench run [--bench <bench>] [--agent <pi|claude-code|codex>] [--model <model>
 
 Executes a formal RSI cell (or matrix). Use `--dry-run` to inspect the resolved plan, split provenance, and resource budgets without spending API budget.
 
+Use `--stop-after-search` to save `result.search.json` without evaluating TEST. The suite records `search_complete`. Run `rsibench resume --run-id <run_id> --retry-finalization` to score that search. Use a new run ID when changing the experiment settings.
+
+The `no_update` control uses zero evolution steps. For endpoint scoring, AUC and time or cost to 90% lift are unavailable if an intermediate accepted state was never measured. Use `--test-state-policy all-accepted` for those metrics.
+
 Key options:
 
 - `--train-batch-size <all|N>`: Per-step `TRAIN` batch size. Formal runs default to each benchmark's full formal `TRAIN` set declared in `configs/bench/<bench>.yaml` (`15` for `terminal`, `repo-reconstruction`, and `environment-learning`; `12` for `frontier` and `science`; `8` for `crafted-swe`). Pass `all` to resolve the benchmark's full `TRAIN` split, or a smaller integer `N` with `--readiness smoke`.

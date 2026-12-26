@@ -298,6 +298,49 @@ def _make_pi_harness(root: Path) -> Path:
 # ---------------------------------------------------------------------------
 
 
+def test_equal_pass_counts_do_not_improve() -> None:
+    before = dict(zip("abcd", [0.0, 2 / 3, 2 / 3, 1.0]))
+    after = dict(zip("abcd", [1 / 3, 0.0, 1.0, 1.0]))
+    for order in (list(before), list(reversed(before))):
+        gate = _direct_train_gate(before, after, order)
+        assert gate["mean_difference"] == 0.0
+        assert not gate["accepted"]
+
+
+def test_reused_training_evidence_matches_winner(tmp_path, monkeypatch):
+    from rsibench.integrations.harbor_meta_agent import MetaAgentResult
+
+    root = tmp_path / "run"
+    state = AgentState(root, _make_claude_harness(tmp_path / "harness"))
+    ledger = Ledger("accepted_ledger", root / "meta_workspace/ledger.jsonl",
+                    audit_path=root / "audit/ledger.full.jsonl")
+    cfg = RunConfig(model="gpt-5", harness_name="claude-code", select="train",
+                    train_rollouts_per_task=3, num_steps=2)
+    tasks = {k: SimpleNamespace(id=k, task_id=k) for k in ("t1", "t2", "t3", "t4")}
+    meter = UsageMeter(cfg.budget_tokens)
+
+    def batch(harness, ids, tasks, cfg, *, artifact_root, **kwargs):
+        reward = float(artifact_root.parent.name == "proposal_00")
+        return _make_training_eval({k: [reward] * 3 for k in ids}, rollout_root=artifact_root)
+
+    def meta(harness, cfg, t, *, index):
+        if t == 2:
+            return MetaAgentResult(abstained_reason="no change")
+        return MetaAgentResult(proposals=[Proposal(
+            round=t, index=index, raw_text="{}", summary="improve prompt",
+            mechanisms=["prompt"], files={"workspace/CLAUDE.md": "# Improved\n"},
+        )])
+
+    monkeypatch.setattr("rsibench.transition.run_training_batch", batch)
+    monkeypatch.setattr("rsibench.integrations.harbor_meta_agent.run_harbor_meta_agent", meta)
+    first, second = [run_round(t, state, tasks, list(tasks), meter, ledger, cfg,
+                               schedule_sha256="sched") for t in (1, 2)]
+    assert first.accepted and second.train_evidence_reused
+    task = root / "meta_workspace/archive/step_02/task-agent/problems/t1"
+    assert json.loads((task / "repeat_00/score.json").read_text())["reward"] == 1.0
+    assert second.task_agent_tokens == second.physical_train_rollouts == 0
+
+
 def test_direct_train_gate_boundaries() -> None:
     tasks = ["t1", "t2", "t3", "t4"]
 
