@@ -45,7 +45,7 @@ reporting:
      1. Mean reward strictly increases;
      2. At least two distinct `TRAIN` tasks strictly improve;
      3. No task regresses from `3/3` (`1.0`) to `<= 1/3`.
-   - In Pi source mode (`--agent pi --pi-evolution-mode source --meta-strategy direct`), an inexpensive pass@1 catastrophic-regression screen runs first (rejecting early if pass@1 mean fails to strictly improve or `>= 3` previously passing tasks drop to `0`), and only passing candidates run the remaining repeats for the full `avg@3` two-task / no-severe-regression gate.
+   - In Pi source mode (`--agent pi --pi-evolution-mode source --meta-strategy direct`), an inexpensive pass@1 catastrophic-regression screen runs first (rejecting early only if `>= 3` previously passing tasks drop to `0`; a tied or lower pass@1 mean does not reject on its own), and only passing candidates run the remaining repeats for the full `avg@3` two-task / no-severe-regression gate.
    - **Note on `acceptance.method: paired_margin` in configs:** Benchmark YAML files (`configs/bench/<bench>.yaml`) and experiment matrices (`configs/experiments/03_main.yaml`) also declare `acceptance: {method: paired_margin, min-pairs: 5, margin: 0.0, ...}`, which configures the fallback paired mean-margin selector used by alternative paired-selection paths. Under the default formal `direct` protocol (`--select train --meta-strategy direct`), RSIBench enforces the stricter **two-task / no-severe-regression gate** described above rather than pure mean-margin acceptance.
 5. **Failure Disposition**:
    - Infrastructure errors (container start failure, network/429 exhaustion) are retried with bounded backoff or excluded from the paired denominator rather than mis-scored as `0.0`.
