@@ -22,7 +22,7 @@
 
 </div>
 
-RSIBench 固定模型权重和数据集划分，并在隔离容器中运行验证器（verifier）。它考察前沿模型在真实的命令行编程智能体（`pi`、`claude-code`、`codex`）中运行时，能否反复审视自身的执行轨迹，改写控制后续轮次的运行框架（harness），并在从未见过的留出任务（held-out tasks）上也取得改进。
+RSIBench 固定模型权重和数据集划分，并在隔离容器中运行验证器（verifier）。它考察前沿模型在真实的命令行编程智能体（`pi`、`claude-code`、`codex`）中运行时，能否反复审视自身的执行轨迹，改写控制后续轮次的运行框架（harness），并将这些改进推广到未见过的留出任务（held-out tasks）。
 
 ## 基准概览
 
@@ -73,7 +73,7 @@ uv run rsibench run --bench terminal --agent pi --model gpt-5 --backend docker \
   --pi-evolution-mode source
 ```
 
-要将修改范围限制在 Pi 的 12 个核心源码模块内，或启用 `causal` 元策略（`findings`、`targets`、`review`），可参考以下同时启用两项设置的命令。
+以下示例将可编辑范围限定为 Pi 的 12 个核心源码模块，并启用 `causal` 元策略（`findings`、`targets`、`review`）。
 
 ```sh
 uv run rsibench run --bench terminal --agent pi --model gpt-5 --backend docker \
@@ -82,7 +82,7 @@ uv run rsibench run --bench terminal --agent pi --model gpt-5 --backend docker \
 
 在 Docker 中以工作区模式（`--pi-evolution-mode workspace`）运行 Pi 时，请导出环境变量 `RSIBENCH_PI_PACKAGE_ROOT`，使其指向本地指定版本的 `@earendil-works/pi-coding-agent` 包（参见[后端](docs/backends.md)）。
 
-以下命令依次用于恢复中断的运行、汇总结果、生成 HTML 报告，以及评估在固定的分布外（OOD）任务上的迁移表现。
+以下前三条命令分别用于恢复中断的运行、汇总结果和生成 HTML 报告。最后一条命令冻结源运行中演化得到的运行框架，并在留出的目标领域评估其分布外（OOD）迁移表现。
 
 ```sh
 uv run rsibench resume --run-id <run_id> --backend docker
@@ -208,7 +208,7 @@ RSIBench 基于六个采用容器隔离的上游基准构建。如果使用了 R
 
 基准控制器、运行框架模板、脚本和测试均按 [Apache-2.0](LICENSE) 许可证发布（参见 [NOTICE](NOTICE)）。上游基准的任务包和容器镜像仍受各自许可证约束。
 
-留出集相关文件带有防泄漏标记 `rsibench:canary:26f1b4e7-9a3d-4c58-8e02-d5a71c40b9f3`。请从训练数据中排除含有此标记的文档。
+留出集相关文件带有用于检测数据泄漏的标记（canary） `rsibench:canary:26f1b4e7-9a3d-4c58-8e02-d5a71c40b9f3`。请从训练数据中排除含有此标记的文档。
 
 ## Star 历史
 
