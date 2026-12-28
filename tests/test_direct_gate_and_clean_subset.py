@@ -536,6 +536,72 @@ def test_workspace_round_training_and_single_rollout_gate(
     assert (run_dir / "meta_workspace" / "archive" / "step_01" / "validation" / "candidate_00" / "verdict.json").is_file()
 
 
+@pytest.mark.parametrize(
+    ("first", "regressions", "stopped"),
+    [
+        ([1, 1, 1, 0, 0, 0, 0], 0, False),  # tie
+        ([0, 0, 1, 0, 0, 0, 0], 2, False),  # lower mean
+        ([0, 0, 0, 1, 1, 1, 1], 3, True),  # higher mean
+    ],
+)
+def test_direct_screen_feedback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    first: list[int],
+    regressions: int,
+    stopped: bool,
+) -> None:
+    evo = _init_controller(tmp_path)
+    outcome = _build_valid_candidate(evo, "cand-screen", "chg-screen")
+    baseline = {f"t{i}": [float(i <= 3)] * 3 for i in range(1, 8)}
+    calls: list[int] = []
+
+    def fake_eval(harness, tasks, cfg, *, repeats, resume_outcomes=None, **kwargs):
+        calls.append(repeats)
+        if repeats == 3:
+            assert set(resume_outcomes) == {(tid, 0) for tid in baseline}
+        return _make_eval_from_cells(
+            [
+                (tid, rep, float(score) if rep == 0 else 1.0, None)
+                for tid, score in zip(baseline, first)
+                for rep in range(repeats)
+            ]
+        )
+
+    monkeypatch.setattr("rsibench.pi_source.performance_gate.evaluate_harness", fake_eval)
+    gate = LocalPiTargetedTrainingGate(
+        evo,
+        harness_dir=_make_pi_harness(tmp_path / "pi_harness"),
+        tasks=[SimpleNamespace(task_id=tid) for tid in baseline],
+        accepted_training=_make_training_eval(baseline),
+        cfg=RunConfig(model="gpt-5", harness_name="pi", train_rollouts_per_task=3),
+        repeats=3,
+        evidence_root=tmp_path / "gate",
+        direct_full_training=True,
+    )
+    decision = gate(outcome, evo.runtime_package_root(outcome.validation))
+    assert calls == ([1] if stopped else [1, 3])
+    assert decision.passed is (not stopped)
+    assert decision.reason == (
+        "direct_full_training_pass1_screen_rejected" if stopped else "direct_full_training_improved"
+    )
+    evidence = json.loads(Path(decision.evidence_ref).read_text(encoding="utf-8"))
+    screen = evidence["screening"]
+    assert screen["mean_improvement_required"] is False
+    assert screen["strict_total_improvement"] is (sum(first) > 3)
+    assert screen["screen_rejected"] is stopped
+    assert len(screen["pass1_regression_task_ids"]) == regressions
+    assert decision.candidate_rollouts == len(baseline) * (1 if stopped else 3)
+    feedback = Path(decision.feedback_ref).read_text(encoding="utf-8")
+    assert f"Pass@1 regressions: `{regressions}`" in feedback
+    assert "Configured repeats per task: `3`" in feedback
+    assert "The first-repeat mean is diagnostic" in feedback
+    assert "3 or more tasks" in feedback
+    assert "pass@1 does not strictly improve" not in feedback
+    assert ("skipped the remaining repeats" in feedback) is stopped
+    assert f"Recorded candidate rollouts: `{decision.candidate_rollouts}`" in feedback
+
+
 def test_single_rollout_protocol_pi_source_gate_and_round(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -592,6 +658,9 @@ def test_single_rollout_protocol_pi_source_gate_and_round(
     evidence = json.loads(Path(decision.evidence_ref).read_text(encoding="utf-8"))
     assert evidence["repeats"] == 1
     assert evidence["screening"] is None
+    feedback = Path(decision.feedback_ref).read_text(encoding="utf-8")
+    assert "pass@" not in feedback.lower()
+    assert "Recorded candidate rollouts: `3`" in feedback
 
     # Only 1 improved task under repeats=1 still fails distinct-task requirement
     def fake_eval_one_improved(
@@ -774,6 +843,8 @@ def test_clean_subset_salvage_and_promote_targeted_training_evidence(
     ev2 = json.loads(Path(attempt2.evidence_ref).read_text(encoding="utf-8"))
     assert ev2["contamination_salvage"]["applied"] is True
     assert ev2["contamination_salvage"]["contaminated_task_ids"] == ["t4"]
+    feedback = Path(attempt2.feedback_ref).read_text(encoding="utf-8")
+    assert "Recorded candidate rollouts: `10`" in feedback
 
     # Accept generation in controller so generation() advances cleanly, then promote
     gen = evo.accept(

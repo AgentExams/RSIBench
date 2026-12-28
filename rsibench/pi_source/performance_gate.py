@@ -40,6 +40,7 @@ from ..types import Evaluation, EvaluationCell, InfrastructureAttempt, TaskScore
 # contamination veto stands.
 _MIN_CLEAN_TASK_FRACTION = 0.75
 _MIN_CLEAN_TASK_COUNT = 2
+_PASS1_REGRESSION_LIMIT = 3
 
 
 class LocalPiCandidateSelfTest:
@@ -431,7 +432,7 @@ class LocalPiTargetedTrainingGate:
                 # evaluated.  The full three-repeat gate below still requires
                 # aggregate improvement, at least two improved tasks, and no
                 # severe task regression before accepting the candidate.
-                screen_rejected = len(pass1_regressions) >= 3
+                screen_rejected = len(pass1_regressions) >= _PASS1_REGRESSION_LIMIT
                 screening = {
                     "policy": "paired_pass1_screen_then_resume_remaining_repeats",
                     "screen_repeats": 1,
@@ -734,15 +735,32 @@ class LocalPiTargetedTrainingGate:
             if self.direct_full_training
             else "# Targeted training gate result\n\n"
         )
+        candidate_rollouts = len(candidate.cells) if candidate else 0
+        if self.direct_full_training:
+            repeat_summary = (
+                f"- Configured repeats per task: `{self.repeats}`\n"
+                f"- Recorded candidate rollouts: `{candidate_rollouts}`\n"
+            )
+            if screening is not None:
+                count = len(screening["pass1_regression_task_ids"])
+                repeat_summary += (
+                    f"- Pass@1 regressions: `{count}`\n"
+                    "  The first-repeat mean is diagnostic. The screen stops when "
+                    f"{_PASS1_REGRESSION_LIMIT} or more tasks drop from a pass to "
+                    "zero on the paired first repeat.\n"
+                )
+                if screen_rejected:
+                    repeat_summary += (
+                        "  The controller skipped the remaining repeats. The task "
+                        "scores below compare one candidate repeat with the full "
+                        "cached baseline.\n"
+                    )
+        else:
+            repeat_summary = f"- Repeats per claimed task: `{self.repeats}`\n"
         feedback_tail = (
-            "The controller first runs one paired rollout per frozen training task. "
-            "If pass@1 does not strictly improve in aggregate, or three previously "
-            "passing tasks fall to zero, it records screen_rejected and skips the "
-            "remaining repeats. Otherwise it resumes the same candidate evaluation "
-            "for the remaining repeats and applies the complete pass@3 gate, which "
-            "requires improvements on at least two distinct tasks and rejects any "
-            "task falling from 3/3 to 1/3 or 0/3. There are no target, anchor, or "
-            "post-review gates in direct mode.\n"
+            "The full gate requires a higher overall mean and improvements on at "
+            "least two tasks. It rejects any drop from a task mean of 1 to 1/3 or "
+            "less on the tasks used for the decision.\n"
             if self.direct_full_training
             else "The controller runs only the current declared targets plus the "
             f"cumulative regression anchors: {list(self.anchor_task_ids)}. "
@@ -757,7 +775,7 @@ class LocalPiTargetedTrainingGate:
             feedback_title
             + f"- Result: `{reason}`\n"
             f"- Candidate source commit: `{outcome.source_commit}`\n"
-            f"- Repeats per claimed task: `{self.repeats}`\n"
+            f"{repeat_summary}"
             f"- Evidence: `{evidence.resolve()}`\n\n"
             f"{score_lines or '- No executable causal targets were declared.'}\n\n"
             + feedback_tail,
@@ -780,7 +798,7 @@ class LocalPiTargetedTrainingGate:
             physical_gate_attempt=call,
             total_tokens=int(candidate.total_tokens) if candidate else 0,
             total_usd=float(candidate.total_usd) if candidate else 0.0,
-            candidate_rollouts=len(candidate.cells) if candidate else 0,
+            candidate_rollouts=candidate_rollouts,
             archive_root=str(root.resolve()),
         )
 
