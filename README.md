@@ -16,7 +16,7 @@
 
 [![Project Page](assets/badges/website.svg)](https://rsigym.org/) [![Leaderboard](assets/badges/results.svg)](https://rsigym.org/#results) [![Tasks](assets/badges/tasks.svg)](https://rsigym.org/tasks/) [![Hugging Face](assets/badges/huggingface.svg)](https://huggingface.co/papers/2612.41450) [![Paper](assets/badges/paper.svg)](https://arxiv.org/abs/2612.41450)
 
-[Paper](https://arxiv.org/abs/2612.41450) · [HF Paper](https://huggingface.co/papers/2612.41450) · [Quickstart](#running-the-benchmark) · [Tasks](https://rsigym.org/tasks/) · [Analysis](https://rsigym.org/analysis/) · [Backends](docs/backends.md) · [Docs](docs/README.md) · [Citation](#citation)
+[Paper](https://arxiv.org/abs/2612.41450) · [HF Paper](https://huggingface.co/papers/2612.41450) · [Harbor Hub](https://hub.harborframework.com/datasets/rsi-bench/RSIBench) · [Quickstart](#running-the-benchmark) · [Tasks](https://rsigym.org/tasks/) · [Analysis](https://rsigym.org/analysis/) · [Backends](docs/backends.md) · [Docs](docs/README.md) · [Citation](#citation)
 
 </div>
 
@@ -107,6 +107,8 @@ See the [docs](docs/README.md) for the full CLI reference, container isolation g
   year={2026}
 }
 ```
+
+Also available as [`CITATION.bib`](CITATION.bib) and [`CITATION.cff`](CITATION.cff).
 
 ### Upstream Benchmarks
 
@@ -210,4 +212,10 @@ Held-out artifacts carry the canary `rsibench:canary:26f1b4e7-9a3d-4c58-8e02-d5a
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=AgentExams/RSIBench&type=Date)](https://star-history.com/#AgentExams/RSIBench&Date)
+<a href="https://www.star-history.com/?type=date&repos=AgentExams%2FRSIBench">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=agentexams%2Frsibench&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=agentexams%2Frsibench&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=agentexams%2Frsibench&type=date&legend=top-left" />
+ </picture>
+</a>

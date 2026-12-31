@@ -31,6 +31,8 @@ dev = [
 [project.urls]
 Homepage = "https://rsigym.org/"
 Paper = "https://arxiv.org/abs/2612.41450"
+"Hugging Face Paper" = "https://huggingface.co/papers/2612.41450"
+"Harbor Hub" = "https://hub.harborframework.com/datasets/rsi-bench/RSIBench"
 Repository = "https://github.com/AgentExams/RSIBench"
 Issues = "https://github.com/AgentExams/RSIBench/issues"
 
