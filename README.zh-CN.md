@@ -14,11 +14,11 @@
 </picture>
 </p>
 
-[![Project Page](assets/badges/website.svg)](https://rsigym.org/) [![Leaderboard](assets/badges/results.svg)](https://rsigym.org/#results) [![Tasks](assets/badges/tasks.svg)](https://rsigym.org/tasks/) [![Hugging Face](assets/badges/huggingface.svg)](https://huggingface.co/papers/2612.41450) [![Paper](assets/badges/paper.svg)](https://arxiv.org/abs/2612.41450)
+[![Project Page](assets/badges/website.svg)](https://rsigym.org/) [![Leaderboard](assets/badges/results.svg)](https://rsigym.org/#results) [![Tasks](assets/badges/tasks.svg)](https://rsigym.org/tasks/) [![Harbor Hub](assets/badges/harbor-hub.svg)](https://hub.harborframework.com/datasets/rsi-bench/RSIBench) [![Hugging Face](assets/badges/huggingface.svg)](https://huggingface.co/papers/2612.41450) [![Paper](assets/badges/paper.svg)](https://arxiv.org/abs/2612.41450)
 
 [English](README.md) · 简体中文
 
-[论文](https://arxiv.org/abs/2612.41450) · [HF Paper](https://huggingface.co/papers/2612.41450) · [快速开始](#快速开始) · [任务](https://rsigym.org/tasks/) · [分析](https://rsigym.org/analysis/) · [后端](docs/backends.md) · [文档](docs/README.md) · [引用](#引用)
+[论文](https://arxiv.org/abs/2612.41450) · [HF Paper](https://huggingface.co/papers/2612.41450) · [Harbor Hub](https://hub.harborframework.com/datasets/rsi-bench/RSIBench) · [快速开始](#快速开始) · [任务](https://rsigym.org/tasks/) · [分析](https://rsigym.org/analysis/) · [后端](docs/backends.md) · [文档](docs/README.md) · [引用](#引用)
 
 </div>
 
@@ -109,6 +109,8 @@ uv run rsibench ood --source-run <run_id> --model gpt-5 --agent pi --backend doc
   year={2026}
 }
 ```
+
+同时提供 [`CITATION.bib`](CITATION.bib) 和 [`CITATION.cff`](CITATION.cff)。
 
 ### 上游基准
 
@@ -212,4 +214,10 @@ RSIBench 基于六个采用容器隔离的上游基准构建。如果使用了 R
 
 ## Star 历史
 
-[![Star History Chart](https://api.star-history.com/svg?repos=AgentExams/RSIBench&type=Date)](https://star-history.com/#AgentExams/RSIBench&Date)
+<a href="https://www.star-history.com/?type=date&repos=AgentExams%2FRSIBench">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=agentexams%2Frsibench&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=agentexams%2Frsibench&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=agentexams%2Frsibench&type=date&legend=top-left" />
+ </picture>
+</a>
