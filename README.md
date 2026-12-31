@@ -14,7 +14,7 @@
 </picture>
 </p>
 
-[![Project Page](assets/badges/website.svg)](https://rsigym.org/) [![Leaderboard](assets/badges/results.svg)](https://rsigym.org/#results) [![Tasks](assets/badges/tasks.svg)](https://rsigym.org/tasks/) [![Hugging Face](assets/badges/huggingface.svg)](https://huggingface.co/papers/2612.41450) [![Paper](assets/badges/paper.svg)](https://arxiv.org/abs/2612.41450)
+[![Project Page](assets/badges/website.svg)](https://rsigym.org/) [![Leaderboard](assets/badges/results.svg)](https://rsigym.org/#results) [![Tasks](assets/badges/tasks.svg)](https://rsigym.org/tasks/) [![Harbor Hub](assets/badges/harbor-hub.svg)](https://hub.harborframework.com/datasets/rsi-bench/RSIBench) [![Hugging Face](assets/badges/huggingface.svg)](https://huggingface.co/papers/2612.41450) [![Paper](assets/badges/paper.svg)](https://arxiv.org/abs/2612.41450)
 
 [Paper](https://arxiv.org/abs/2612.41450) · [HF Paper](https://huggingface.co/papers/2612.41450) · [Harbor Hub](https://hub.harborframework.com/datasets/rsi-bench/RSIBench) · [Quickstart](#running-the-benchmark) · [Tasks](https://rsigym.org/tasks/) · [Analysis](https://rsigym.org/analysis/) · [Backends](docs/backends.md) · [Docs](docs/README.md) · [Citation](#citation)
 
