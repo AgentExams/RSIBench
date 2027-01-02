@@ -489,10 +489,11 @@ def finalize_cell_run(
     for round_no in range(len(rounds) + 1):
         active_lift = lift_at_accepted_round.get(round_no, active_lift)
         lifts.append(active_lift)
-    scoring["improvement_auc"] = improvement_auc(lifts)
+    measured = set(accepted_rounds).issubset(lift_at_accepted_round)
+    scoring["improvement_auc"] = improvement_auc(lifts) if measured else None
     target_round = (
         time_to_fraction(lifts, target=0.9 * final_cell.lift)
-        if final_cell.lift > 0
+        if measured and final_cell.lift > 0
         else None
     )
     scoring["time_to_90pct_final_lift"] = target_round
@@ -1731,6 +1732,12 @@ def _run_cell(args: argparse.Namespace) -> int:
                 "resumed_code_sha256": expected_provenance.get("code_sha256"),
                 "operational_config_drift": cfg._resume_operational_config_drift,
             }
+            search_audit = run_dir / "audit" / "search-only-finalization-resume.json"
+            if not (run_dir / "result.json").is_file() and search_audit.is_file():
+                source = load_json_object(search_audit, "search finalization")
+                retry_record.update(
+                    kind=source["kind"], source_result=source["source_result"], source_invalid_reason=None
+                )
             store.write_json(retry_root / f"attempt-{retry_index:02d}.json", retry_record)
             return finalize_cell_run(
                 args=args,
@@ -2058,6 +2065,7 @@ def _suite_invocation(
         "condition": args.condition,
         "num_steps": args.num_steps,
         "formal_evolution_steps": args.formal_evolution_steps,
+        "stop_after_search": args.stop_after_search,
         "train_batch_size": args.train_batch_size,
         "train_size": args.train_size,
         "test_size": args.test_size,
@@ -2112,6 +2120,9 @@ def _check_existing_suite_compatibility(
     current_fixed = args.fixed_meta_agent
     suite_path = suite_dir / "suite.json"
     if not suite_path.is_file():
+        preflight = suite_dir / "preflight.json"
+        if preflight.is_file() and list(suite_dir.iterdir()) == [preflight]:
+            return {}
         cfg_path = suite_dir / "config.resolved.json"
         prov_path = suite_dir / "provenance.json"
         if cfg_path.is_file() or prov_path.is_file():
@@ -2151,19 +2162,22 @@ def _check_existing_suite_compatibility(
         prior_invocation,
         {"fixed_meta_agent": current_fixed},
     )
-    for field, current in (
-        ("condition", args.condition),
-        ("readiness", readiness_mode),
-        ("load_harness", args.load_harness),
-        ("meta_model", args.meta_model),
-        ("test_state_policy", args.test_state_policy),
-    ):
-        prior_value = prior_invocation.get(field)
-        if prior_value is not None and prior_value != current:
-            raise SystemExit(
-                f"suite {run_id!r} already uses {field}={prior_value!r}; "
-                f"refusing to mix {current!r} into the same suite"
-            )
+    invocation = _suite_invocation(
+        args, backend_name=backend_name, select=select, readiness_mode=readiness_mode
+    )
+    for field, current in invocation.items():
+        # Worker count is operational. Pi paths are resolved after the dry run.
+        if field in {"eval_workers", "pi_source_root", "pi_source_node_executable"}:
+            continue
+        if field == "stop_after_search" and args.retry_finalization:
+            continue
+        if field not in prior_invocation:
+            continue
+        previous = prior_invocation[field]
+        if field == "num_steps" and previous is None and readiness_mode == "formal":
+            previous = prior_invocation.get("formal_evolution_steps", 5)
+        if previous != current:
+            raise SystemExit(f"suite {run_id!r} has different {field}, use a new --run-id")
     cells_root = suite_dir / "cells"
     if cells_root.is_dir():
         for cfg_file in sorted(cells_root.glob("*/*/*/attempts/*/config.resolved.json")):
@@ -2262,6 +2276,12 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
             "formal runs inherit official task, verifier, meta-agent, and resource "
             "limits; reduced overrides are available only with --readiness smoke"
         )
+    if args.condition == "no_update":
+        if args.num_steps not in (None, 0):
+            raise SystemExit("no_update requires --num-steps 0")
+        args.num_steps = 0
+    elif readiness_mode == "formal" and args.num_steps is None:
+        args.num_steps = args.formal_evolution_steps
     if args._cell and not args.dry_run:
         return _run_cell(args)
 
@@ -2316,6 +2336,18 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
                 select=select,
                 readiness_mode=readiness_mode,
             )
+            for cell in cells:
+                cell_dir = candidate_suite_dir / "cells" / cell.bench / cell.model / cell.agent
+                saved = cell_dir / "config.resolved.json"
+                if not saved.is_file():
+                    continue
+                config = load_json_object(saved, "resolved cell config")
+                for field, profile in (
+                    ("task_model_id", cell.model),
+                    ("meta_model_id", meta_model_name or cell.model),
+                ):
+                    if config.get(field) and config[field] != catalog.models[profile].resolve_endpoint().model_id:
+                        raise SystemExit(f"resolved {field} changed, use a new --run-id")
 
     if args.dry_run:
         if args.pi_evolution_mode == "source":
@@ -2483,15 +2515,20 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
                 "reason": "",
                 "result": f"cells/{cell.bench}/{cell.model}/{cell.agent}/result.json",
             },
-        )
+        ).copy()
         for cell in cells
     ]
     for row in initial:
         row["backend"] = backend_by_bench[row["bench"]].name
         row["select"] = select
+        if (suite_dir / row["result"]).is_file() and not row.get("returncode"):
+            if row.get("status") == "completed":
+                continue
+            if row.get("status") == "search_complete" and not args.retry_finalization:
+                continue
         if row["model"] in failed:
             row.update(status="skipped_preflight", reason=failed[row["model"]].error)
-        elif row.get("status") != "completed" or not (suite_dir / row["result"]).is_file():
+        else:
             row.update(status="pending", reason="")
 
     invocation = _suite_invocation(
@@ -2561,7 +2598,7 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
     done = {
         (row["bench"], row["model"], row["agent"])
         for row in initial
-        if row["status"] == "completed"
+        if row["status"] in {"completed", "search_complete"}
         and (suite_dir / row["result"]).is_file()
         and (row["bench"], row["model"], row["agent"]) not in target_validation_retry_cells
         and (row["bench"], row["model"], row["agent"]) not in pass1_policy_retry_cells
@@ -2575,6 +2612,7 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
     def copy_attempt_artifacts(attempt_dir: Path, cell_dir: Path) -> None:
         for artifact in (
             "result.json",
+            "result.search.json",
             "config.resolved.json",
             "runtime-budget.resolved.json",
             "provenance.json",
@@ -2589,12 +2627,13 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
             source = attempt_dir / artifact
             if source.is_file():
                 shutil.copy2(source, cell_dir / artifact)
-        source_harness = attempt_dir / "best_harness"
-        if source_harness.is_dir():
-            dest_harness = cell_dir / "best_harness"
-            if dest_harness.exists():
-                shutil.rmtree(dest_harness)
-            shutil.copytree(source_harness, dest_harness)
+        for name in ("agent_r0", "best_harness"):
+            source_harness = attempt_dir / name
+            if source_harness.is_dir():
+                dest_harness = cell_dir / name
+                if dest_harness.exists():
+                    shutil.rmtree(dest_harness)
+                shutil.copytree(source_harness, dest_harness)
         for ablation_name in (
             "module-ablation",
             "shared-module-ablation",
@@ -2836,6 +2875,9 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
                     "result": f"cells/{cell.bench}/{cell.model}/{cell.agent}/result.json",
                 }
             invalid = bool(promoted_result.get("invalid"))
+            previous = existing_rows.get((cell.bench, cell.model, cell.agent), {})
+            if not invalid and (previous.get("status") == "failed" or previous.get("returncode")):
+                return {**previous, "status": "failed"}
             if (
                 invalid
                 and args.retry_finalization
@@ -2929,6 +2971,9 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
             "--pi-evolution-mode",
             str(args.pi_evolution_mode),
         ]
+        search_only = args.stop_after_search and not finalization_retry
+        if search_only:
+            command.append("--stop-after-search")
         if args.causal_components:
             command += ["--causal-components", str(args.causal_components)]
         if readiness_mode == "smoke":
@@ -3015,24 +3060,28 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
             log = logs_dir / f"attempt-{attempt}.log"
         with log.open("w", encoding="utf-8") as fh:
             completed = subprocess.run(command, env=env, stdout=fh, stderr=subprocess.STDOUT)
-        copy_attempt_artifacts(attempt_dir, cell_dir)
+        filename = "result.search.json" if search_only else "result.json"
+        code = completed.returncode
         reason = ""
-        if completed.returncode != 0:
+        if code:
             reason = failure_reason(
-                result_path=attempt_dir / "result.json",
-                log_path=log,
-                returncode=completed.returncode,
+                result_path=attempt_dir / filename, log_path=log, returncode=code,
             )
+        elif not (attempt_dir / filename).is_file():
+            code, reason = 1, f"missing {filename} after successful subprocess"
+        else:
+            copy_attempt_artifacts(attempt_dir, cell_dir)
+        status = "search_complete" if search_only else "completed"
         return {
             "bench": cell.bench,
             "model": cell.model,
             "agent": cell.agent,
             "backend": cell_backend,
             "select": select,
-            "status": "completed" if completed.returncode == 0 else "failed",
-            "returncode": completed.returncode,
+            "status": "failed" if code else status,
+            "returncode": code,
             "reason": reason,
-            "result": f"cells/{cell.bench}/{cell.model}/{cell.agent}/result.json",
+            "result": f"cells/{cell.bench}/{cell.model}/{cell.agent}/{filename}",
         }
 
     rows = (
@@ -3067,4 +3116,4 @@ def cmd_run_formal(args: argparse.Namespace) -> int:
     summary = collect_suite(suite_dir)
     write_summaries(suite_dir, summary)
     print(f"Suite results: {suite_dir}")
-    return 0 if final and all(row["status"] == "completed" for row in final) else 1
+    return 0 if final and all(row["status"] in {"completed", "search_complete"} for row in final) else 1

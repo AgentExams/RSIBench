@@ -197,7 +197,11 @@ def _normalize_cell_row(
     merged["select"] = row.get("select") or suite_select
     result_rel = str(row.get("result", ""))
     result_path = root / result_rel if result_rel else None
-    if result_path is not None and result_path.is_file():
+    if row.get("returncode"):
+        merged["status"] = "failed"
+    # A previous attempt can leave a result even if this attempt failed or was skipped.
+    can_score = merged.get("status") in {None, "completed", "passed"}
+    if can_score and result_path is not None and result_path.is_file():
         result_value = json.loads(result_path.read_text(encoding="utf-8"))
         merged.update(result_value)
         curve = result_value.get("state_curve")

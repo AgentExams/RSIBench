@@ -421,14 +421,15 @@ def test_time_budget_thresholds_and_no_duplicate_alerts(
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("early_accept", [False, True])
 def test_dual_counters_and_held_out_and_whole_experiment_usage(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, early_accept: bool
 ) -> None:
     # 1) _round_candidate_iterations counts only non-contaminated evaluated attempts
     r1 = RoundRecord(
         round=1,
-        accepted=False,
-        decision_reason="direct_full_training_no_improvement",
+        accepted=early_accept,
+        decision_reason="accepted" if early_accept else "direct_full_training_no_improvement",
         tokens_spent=100,
         usd_spent=0.01,
         task_agent_tokens=200,
@@ -580,8 +581,11 @@ def test_dual_counters_and_held_out_and_whole_experiment_usage(
     assert rc == 0
     result_data = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
     assert result_data["candidate_iteration_count"] == 2
-    assert result_data["accepted_generation"] == 1
-    assert result_data["accepted_rounds"] == [2]
+    accepted = [1, 2] if early_accept else [2]
+    assert result_data["accepted_generation"] == len(accepted)
+    assert result_data["accepted_rounds"] == accepted
+    assert (result_data["improvement_auc"] is None) == early_accept
+    assert (result_data["time_to_90pct_final_lift"] is None) == early_accept
     assert result_data["held_out_test_usage"]["scope"] == "held_out_test_A0_and_A_last_only"
     assert result_data["held_out_test_usage"]["a0"]["total_tokens"] == 100
     assert result_data["held_out_test_usage"]["a_last"]["total_tokens"] == 140
@@ -609,6 +613,6 @@ def test_dual_counters_and_held_out_and_whole_experiment_usage(
     )
     rows = collect_suite(suite_dir)
     assert len(rows) == 1
-    assert rows[0]["generation"] == 1
-    assert rows[0]["accepted_steps"] == [2]
+    assert rows[0]["generation"] == len(accepted)
+    assert rows[0]["accepted_steps"] == accepted
     assert rows[0]["whole_experiment_tokens"] == 300 + 500 + 240

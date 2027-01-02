@@ -168,6 +168,14 @@ def _subset_reward(ev: Evaluation, keep_ids: set[str]) -> float:
     return sum(rewards) / len(rewards) if rewards else 0.0
 
 
+def _train_mean(rewards: dict[str, float], ids: list[str], repeats: int) -> float:
+    # Sum whole passes before dividing so equal pass counts always tie.
+    values = [rewards[key] for key in ids]
+    if repeats > 0 and all(float(v * repeats).is_integer() for v in values):
+        return sum(round(v * repeats) for v in values) / (len(ids) * repeats)
+    return sum(values) / len(ids)
+
+
 def _direct_train_gate(
     current_rewards: dict[str, float],
     candidate_rewards: dict[str, float],
@@ -200,12 +208,8 @@ def _direct_train_gate(
             "rollouts_per_task": int(rollouts_per_task),
         }
 
-    current_mean = sum(
-        current_rewards[task_id] for task_id in paired_task_ids
-    ) / len(paired_task_ids)
-    candidate_mean = sum(
-        candidate_rewards[task_id] for task_id in paired_task_ids
-    ) / len(paired_task_ids)
+    current_mean = _train_mean(current_rewards, paired_task_ids, rollouts_per_task)
+    candidate_mean = _train_mean(candidate_rewards, paired_task_ids, rollouts_per_task)
     improved_task_ids = sorted({
         task_id
         for task_id in paired_task_ids
@@ -630,7 +634,18 @@ def _run_cli_agent_round(
             raise ValueError(
                 "cached incumbent training tasks do not match the frozen TRAIN split"
             )
-        cached_problems = store.step(cached_round).current_problems
+        # The incumbent archive predates adoption. The winning repeats are
+        # stored with the proposal, including when the ledger was resumed.
+        if cached_generation:
+            winners = [
+                outcome.index for row in ledger.round_log if row.round == cached_generation
+                for outcome in row.outcomes if outcome.accepted
+            ]
+            if len(winners) != 1:
+                raise ValueError("cached training evidence has no unique accepted proposal")
+            cached_problems = store.proposal(cached_generation, winners[0]).problems
+        else:
+            cached_problems = store.step(cached_round).current_problems
         if not cached_problems.is_dir():
             raise ValueError(
                 "cached incumbent training evidence has no archived trajectories"
@@ -703,10 +718,9 @@ def _run_cli_agent_round(
     record.train_evidence_ref = str(
         (state.run_dir / "training-evidence-current.json").resolve()
     )
-    record.physical_train_rollouts = (
-        len(record.train_task_ids) * int(cfg.train_rollouts_per_task)
-    )
-    _charge_task_agent(current_training)
+    if not record.train_evidence_reused:
+        record.physical_train_rollouts = len(record.train_task_ids) * int(cfg.train_rollouts_per_task)
+        _charge_task_agent(current_training)
     traj_records = current_training.trajectories
     record.train_mean_reward = current_training.mean_reward
     record.train_clean_trajectories = current_training.clean_trajectories
@@ -1230,14 +1244,12 @@ def _run_cli_agent_round(
                 continue
 
             if selection is SelectionMode.TRAIN:
-                current_mean = sum(
-                    current_training.rewards_by_task[task_id]
-                    for task_id in paired_training_ids
-                ) / len(paired_training_ids)
-                candidate_mean = sum(
-                    candidate_training.rewards_by_task[task_id]
-                    for task_id in paired_training_ids
-                ) / len(paired_training_ids)
+                current_mean = _train_mean(
+                    current_training.rewards_by_task, paired_training_ids, train_repeats
+                )
+                candidate_mean = _train_mean(
+                    candidate_training.rewards_by_task, paired_training_ids, train_repeats
+                )
                 d_t = candidate_mean - current_mean
                 ds_for_group.append(d_t)
                 pending_stats: dict[str, Any] = {
